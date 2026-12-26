@@ -1,0 +1,41 @@
+{
+  "name": "@onepunch/client-core",
+  "version": "0.1.0",
+  "description": "What every One Punch client app shares: the session, access lookup and request signing (server), and the app list, session client and brand palette (browser).",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "src",
+    "!src/**/*.test.ts"
+  ],
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "dependencies": {
+    "jose": "^6.2.12",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.6"
+  },
+  "peerDependencies": {
+    "next": "^16.4.5",
+    "react": "^19.2.7"
+  },
+  "peerDependenciesMeta": {
+    "next": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "next": "^16.4.5",
+    "react": "^19.3.0"
+  }
+}

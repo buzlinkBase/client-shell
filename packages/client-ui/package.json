@@ -1,0 +1,39 @@
+{
+  "name": "@onepunch/client-ui",
+  "version": "0.1.0",
+  "description": "The frame every One Punch client app shares: sidebar, header, app switcher, client switcher, theme and company branding.",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "src",
+    "!src/**/*.test.tsx"
+  ],
+  "exports": {
+    "./styles.css": "./src/theme/styles.css",
+    "./hooks/*": "./src/hooks/*.ts",
+    "./*": "./src/*.tsx"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "peerDependencies": {
+    "@ant-design/icons": "^6.3.2",
+    "@onepunch/client-core": "^0.1.0",
+    "antd": "^6.3.6",
+    "dayjs": "^1.11.0",
+    "react": "^19.2.7"
+  },
+  "devDependencies": {
+    "@ant-design/icons": "^6.3.4",
+    "@onepunch/client-core": "workspace:*",
+    "antd": "^6.6.5",
+    "dayjs": "^1.11.23",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0"
+  }
+}
