@@ -1,7 +1,20 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test as base, type Page } from "@playwright/test";
 
 const FAKE = "http://localhost:3499";
 const PASSWORD = "Correct-Horse-1";
+
+// A page error fails the test, even when the page recovers from it.
+const test = base.extend<{ noPageErrors: void }>({
+  noPageErrors: [
+    async ({ context }, use) => {
+      const errors: string[] = [];
+      context.on("weberror", (e) => errors.push(e.error().message));
+      await use();
+      expect(errors).toEqual([]);
+    },
+    { auto: true },
+  ],
+});
 
 test.beforeEach(async ({ request }) => {
   await request.post(`${FAKE}/reset`);
@@ -60,10 +73,12 @@ test("with a choice of apps they land on Home, and the apps follow the client @p
   );
   await expect(main.getByRole("link", { name: /OnePatrol/ })).toBeVisible();
 
-  await page.getByLabel("Switch app").click();
-  await expect(
-    page.getByRole("navigation", { name: "Apps" }).getByRole("link"),
-  ).toHaveCount(2);
+  // As in chooseClient: the first click can come too early.
+  const apps = page.getByRole("navigation", { name: "Apps" });
+  await expect(async () => {
+    if (!(await apps.isVisible())) await page.getByLabel("Switch app").click();
+    await expect(apps.getByRole("link")).toHaveCount(2, { timeout: 1000 });
+  }).toPass();
 });
 
 test("signing in returns to the page they came from, but never to another site", async ({
@@ -175,6 +190,34 @@ test("invite, accept, first sign-in", async ({ page, browser, request }) => {
   await nina.getByLabel("Confirm new password").fill("Brand-New-Pass-1");
   await nina.getByRole("button", { name: "Set password and sign in" }).click();
   await expect(nina.getByText("Fake Client Portal")).toBeVisible();
+});
+
+test("editing starts from what is saved, and a new role starts empty", async ({
+  page,
+}) => {
+  await signIn(page, "ana@client.test");
+  await expect(page.getByText("You are working in North Mall.")).toBeVisible();
+  const dialog = page.getByRole("dialog");
+
+  await page.goto("/users");
+  await page
+    .getByRole("row", { name: /ben@client\.test/ })
+    .getByRole("button", { name: "Roles" })
+    .click();
+  await expect(dialog.getByTitle("Viewer")).toBeVisible();
+
+  await page.goto("/roles");
+  await page
+    .getByRole("row", { name: /Viewer/ })
+    .getByRole("button", { name: "Edit" })
+    .click();
+  await expect(dialog.getByLabel("Name")).toHaveValue("Viewer");
+  await expect(dialog.getByRole("checkbox", { checked: true })).toHaveCount(1);
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+
+  await page.getByRole("button", { name: "New role" }).click();
+  await expect(dialog.getByLabel("Name")).toHaveValue("");
+  await expect(dialog.getByRole("checkbox", { checked: true })).toHaveCount(0);
 });
 
 test("signing out ends it in every tab, and someone with no client is told so", async ({

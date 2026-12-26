@@ -1,7 +1,17 @@
 "use client";
 
 import { DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
-import { Alert, App, Button, Checkbox, Form, Input, Modal, Tag } from "antd";
+import {
+  Alert,
+  App,
+  Button,
+  Checkbox,
+  Form,
+  Input,
+  Modal,
+  Tag,
+  Tooltip,
+} from "antd";
 import { useMemo, useState } from "react";
 import { errorText } from "@onepunch/client-core/browser/shell-client";
 import { FitTable } from "@onepunch/client-ui/components/fit-table";
@@ -20,7 +30,7 @@ import {
   idsToSave,
   wordsOf,
 } from "@/lib/role-permissions";
-import type { Role } from "@/lib/types";
+import type { Permission, Role } from "@/lib/types";
 
 interface RolesViewProps {
   canEdit: boolean;
@@ -30,22 +40,30 @@ interface RolesViewProps {
   apps: string[];
 }
 
-/** "Time Logs: view, export" for each feature a role covers, by app. */
-function RoleSummary({ role }: { role: Role }) {
-  const groups = groupPermissions(role.permissions);
+/** The features a role covers, by app. What it may do in each shows on hover. */
+function RoleSummary({ permissions }: { permissions: Permission[] }) {
+  const groups = groupPermissions(permissions);
   if (groups.length === 0)
     return <span className="text-sm text-gray-500">None</span>;
   return (
-    <div className="flex max-w-2xl flex-col gap-1 text-sm whitespace-normal text-gray-600">
+    <div className="flex max-w-2xl flex-col gap-2 whitespace-normal">
       {groups.map((group) => (
-        <div key={group.key}>
-          <span className="font-medium text-gray-900">{group.app}: </span>
-          {group.features
-            .map(
-              (f) =>
-                `${f.name} (${f.permissions.map((p) => wordsOf(p.action).toLowerCase()).join(", ")})`,
-            )
-            .join(", ")}
+        <div key={group.key} className="flex flex-col gap-1">
+          <span className="text-xs font-semibold text-gray-500 uppercase">
+            {group.app}
+          </span>
+          <div className="flex flex-wrap gap-1">
+            {group.features.map((feature) => (
+              <Tooltip
+                key={feature.name}
+                title={feature.permissions
+                  .map((p) => wordsOf(p.action))
+                  .join(", ")}
+              >
+                <Tag className="m-0">{feature.name}</Tag>
+              </Tooltip>
+            ))}
+          </div>
         </div>
       ))}
     </div>
@@ -168,7 +186,14 @@ export function RolesView({ canEdit, held, apps }: RolesViewProps) {
           },
           {
             title: "Permissions",
-            render: (_, role) => <RoleSummary role={role} />,
+            render: (_, role) => (
+              // Only the apps open to this client: a role may hold more.
+              <RoleSummary
+                permissions={role.permissions.filter((p) =>
+                  apps.includes(appKeyOf(p)),
+                )}
+              />
+            ),
           },
           {
             title: "Actions",
@@ -202,7 +227,6 @@ export function RolesView({ canEdit, held, apps }: RolesViewProps) {
         okText="Save role"
         confirmLoading={save.isPending}
         width={680}
-        forceRender
       >
         <Form
           form={form}

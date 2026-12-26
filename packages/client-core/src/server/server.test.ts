@@ -7,7 +7,7 @@ import {
   noClientError,
   type ClientAccess,
 } from "./access";
-import { ApiError } from "./api-client";
+import { ApiError, callApi } from "./api-client";
 import { parseEnv } from "./env";
 import { inApp } from "./in-app";
 import { shellProxy } from "./proxy";
@@ -271,6 +271,34 @@ describe("token renewal", () => {
       ["http://auth.test/api/v1/client-shell/auth/refresh", true],
       ["http://tenant.test/api/v1/client-shell/me", false],
     ]);
+  });
+});
+
+describe("callApi", () => {
+  const messageFor = async (status: number, body: unknown) => {
+    vi.stubGlobal("fetch", async () => Response.json(body, { status }));
+    return callApi("http://auth.test", "x").catch((e: ApiError) => e.message);
+  };
+
+  it('shows the reason AuthApi and Tenant Service give, not their "Error"', async () => {
+    const problem = (status: number, data: unknown) =>
+      messageFor(status, { status, message: "Error", data });
+    expect(
+      await problem(401, {
+        title: "Unauthorized",
+        detail: "Invalid email or password.",
+      }),
+    ).toBe("Invalid email or password.");
+    expect(
+      await problem(400, { errors: { Email: ["Enter a valid email."] } }),
+    ).toBe("Enter a valid email.");
+    expect(await problem(404, null)).toBe("That could not be found.");
+  });
+
+  it("falls back to its own words when a refusal gives no reason", async () => {
+    expect(await messageFor(401, { title: "Unauthorized", status: 401 })).toBe(
+      "Your session has ended. Please sign in again.",
+    );
   });
 });
 

@@ -1,3 +1,5 @@
+"use client";
+
 import {
   AppstoreOutlined,
   HistoryOutlined,
@@ -5,24 +7,8 @@ import {
   SettingOutlined,
   TeamOutlined,
 } from "@ant-design/icons";
-import {
-  SETUP_PERMISSIONS,
-  holds,
-  isClientAdmin,
-} from "@onepunch/client-core/permissions";
-import type { CurrentClient } from "@onepunch/client-core/types";
 import type { NavSection } from "@onepunch/client-ui/shell/navigation";
-
-type Holder = Pick<CurrentClient, "roles" | "permissions">;
-
-/** Who may open each setup page. The pages and the menu both ask here. */
-export const canOpen = {
-  users: (client: Holder) => holds(client, SETUP_PERMISSIONS.usersView),
-  roles: (client: Holder) =>
-    holds(client, SETUP_PERMISSIONS.rolesManage) ||
-    holds(client, SETUP_PERMISSIONS.usersAssignRoles),
-  activity: (client: Holder) => isClientAdmin(client),
-};
+import { canOpen, type Holder } from "./access";
 
 export function navSections(client: Holder): NavSection[] {
   const setup = [

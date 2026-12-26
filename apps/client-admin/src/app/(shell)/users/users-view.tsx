@@ -410,7 +410,6 @@ export function UsersView({
         onOk={() => rolesForm.submit()}
         okText="Save roles"
         confirmLoading={setRoles.isPending}
-        forceRender
       >
         <Form
           name="member-roles"

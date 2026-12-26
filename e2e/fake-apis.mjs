@@ -51,7 +51,7 @@ const VIEWER_ROLE = {
   id: uuid(11),
   name: "Viewer",
   description: "Time logs only",
-  isSystemRole: true,
+  isSystemRole: false,
   permissions: [permission(PORTAL[0])],
 };
 
@@ -262,12 +262,17 @@ createServer(async (req, res) => {
   for await (const chunk of req) chunks.push(chunk);
   const body = Buffer.concat(chunks);
   const url = new URL(req.url, "http://localhost");
-  const send = (status, data, message = "") => {
+  // As the real APIs answer: a refusal says "Error", with the reason in the data.
+  const send = (status, data, detail) => {
     res.writeHead(status, { "Content-Type": "application/json" });
     res.end(
       status === 204
         ? undefined
-        : JSON.stringify({ status, message, data: data ?? null }),
+        : JSON.stringify({
+            status,
+            message: status < 400 ? "Success" : "Error",
+            data: data ?? (detail ? { status, detail } : null),
+          }),
     );
   };
   if (url.pathname === "/health") return send(200);

@@ -1,5 +1,5 @@
 import { SETUP_PERMISSIONS, holds } from "@onepunch/client-core/permissions";
-import { canOpen } from "@/lib/navigation";
+import { canOpen } from "@/lib/access";
 import { requireView } from "@/server/page";
 import { RolesView } from "./roles-view";
 

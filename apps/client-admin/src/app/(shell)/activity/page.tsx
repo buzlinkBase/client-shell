@@ -1,4 +1,4 @@
-import { canOpen } from "@/lib/navigation";
+import { canOpen } from "@/lib/access";
 import { requireView } from "@/server/page";
 import { ActivityView } from "./activity-view";
 

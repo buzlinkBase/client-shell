@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { pageShell } from "@onepunch/client-core/server/page";
 import { AdminFrame } from "@/components/admin-frame";
+import { hrisOrigin } from "@/server/hris";
 import { requireView } from "@/server/page";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,5 +17,11 @@ export default async function ShellLayout({
 }: {
   children: ReactNode;
 }) {
-  return <AdminFrame view={await requireView()}>{children}</AdminFrame>;
+  const view = await requireView();
+  const hris = hrisOrigin();
+  return (
+    <AdminFrame view={view} hrisUrl={hris ? `${hris}/login` : undefined}>
+      {children}
+    </AdminFrame>
+  );
 }

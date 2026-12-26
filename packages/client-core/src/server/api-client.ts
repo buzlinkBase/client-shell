@@ -48,12 +48,29 @@ const REFUSED: Record<number, string> = {
   429: "Too many attempts. Wait a minute and try again.",
 };
 
+/** The reason in an ASP.NET problem: its detail, or the first field that was refused. */
+function problemText(data: unknown): string | undefined {
+  if (typeof data !== "object" || data === null) return undefined;
+  const { detail, errors } = data as { detail?: unknown; errors?: unknown };
+  if (typeof detail === "string" && detail) return detail;
+  if (typeof errors !== "object" || errors === null) return undefined;
+  const first: unknown = Object.values(errors).flat()[0];
+  return typeof first === "string" && first ? first : undefined;
+}
+
 function messageOf(status: number, body: unknown): string {
   if (typeof body === "string" && body.trim() && body.length < 300) return body;
   if (isEnvelope(body)) {
-    if (body.message && !(status === 403 || status === 429))
-      return body.message;
+    // AuthApi and Tenant Service always say "Error" here; the reason is in the data.
+    const reason = problemText(body.data);
+    if (reason) return reason;
     if (typeof body.data === "string" && body.data) return body.data;
+    const generic =
+      body.message === "Error" || status === 403 || status === 429;
+    if (body.message && !generic) return body.message;
+  } else {
+    const reason = problemText(body);
+    if (reason) return reason;
   }
   return REFUSED[status] ?? "The request failed.";
 }
