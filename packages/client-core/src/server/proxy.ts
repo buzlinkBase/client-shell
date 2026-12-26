@@ -51,15 +51,14 @@ export async function shellProxy(
 
   if (!session) {
     if (ended) request.cookies.delete(SESSION_COOKIE);
-    const target = new URL(`${pathname}${search}`, appUrl);
-    // Client Admin's home is left out, so that someone with only one other app goes straight to it after signing in.
-    const isAdminHome =
-      pathname === "/" &&
-      target.origin === new URL(shellEnv().appUrls.admin).origin;
     const response = isPublic(pathname)
       ? NextResponse.next({ request })
       : NextResponse.redirect(
-          signInUrl(isAdminHome ? undefined : target.toString()),
+          signInUrl(
+            pathname === "/"
+              ? undefined
+              : new URL(`${pathname}${search}`, appUrl).toString(),
+          ),
         );
     if (ended) clearSession(response);
     return response;

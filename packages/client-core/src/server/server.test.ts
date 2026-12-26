@@ -331,20 +331,6 @@ describe("switchClient", () => {
 describe("shellProxy", () => {
   const options = { appUrl: "https://portal.client.test" };
 
-  it("comes back to another app's home page too, but not to Client Admin's", async () => {
-    const from = async (appUrl: string) =>
-      (
-        await shellProxy(new NextRequest("http://internal:3300/"), { appUrl })
-      ).headers.get("location");
-
-    expect(await from("https://portal.client.test")).toBe(
-      `https://admin.client.test/login?returnUrl=${encodeURIComponent("https://portal.client.test/")}`,
-    );
-    expect(await from("https://admin.client.test")).toBe(
-      "https://admin.client.test/login",
-    );
-  });
-
   it("sends someone signed out to Client Admin, with the public address to come back to", async () => {
     const response = await shellProxy(
       new NextRequest("http://internal:3300/billing?month=1"),
