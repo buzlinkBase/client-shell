@@ -55,7 +55,10 @@ export function AppSwitcher({
   if (apps.length === 0) return null;
 
   const list = (
-    <nav aria-label="Apps" className="flex w-72 max-w-full flex-col gap-1">
+    <nav
+      aria-label="Apps"
+      className="flex w-64 max-w-full flex-col sm:w-72 gap-1"
+    >
       {apps.map((app) => (
         <a
           key={app.key}
@@ -86,7 +89,7 @@ export function AppSwitcher({
     <Popover
       content={list}
       trigger="click"
-      placement="bottomRight"
+      placement="bottom"
       open={open}
       onOpenChange={setOpen}
     >

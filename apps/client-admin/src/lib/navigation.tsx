@@ -2,6 +2,8 @@
 
 import {
   AppstoreOutlined,
+  BankOutlined,
+  ContactsOutlined,
   HistoryOutlined,
   SafetyCertificateOutlined,
   SettingOutlined,
@@ -12,6 +14,18 @@ import { canOpen, type Holder } from "./access";
 
 export function navSections(client: Holder): NavSection[] {
   const setup = [
+    {
+      path: "/properties",
+      label: "Properties",
+      icon: <BankOutlined />,
+      show: canOpen.properties(client),
+    },
+    {
+      path: "/directory",
+      label: "Directory",
+      icon: <ContactsOutlined />,
+      show: canOpen.directory(client),
+    },
     {
       path: "/users",
       label: "Users",

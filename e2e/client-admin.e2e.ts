@@ -29,10 +29,12 @@ async function signIn(page: Page, email: string, path = "/login") {
 
 const chooseClient = async (page: Page, name: string) => {
   // On a busy machine the first click can come before the page is ready for it.
-  const option = page.locator(".ant-select-item-option", { hasText: name });
+  const option = page
+    .getByRole("group", { name: "Clients" })
+    .getByRole("button", { name });
   await expect(async () => {
     if (!(await option.isVisible()))
-      await page.getByLabel("Client", { exact: true }).click();
+      await page.getByLabel("Switch client").click();
     await expect(option).toBeVisible({ timeout: 1000 });
   }).toPass();
   await option.click();
@@ -48,7 +50,7 @@ test("someone with one app at one client lands in it, and sees no switcher but t
   await expect(
     page.getByRole("heading", { name: "Welcome, Ben Reyes" }),
   ).toBeVisible();
-  await expect(page.getByLabel("Client", { exact: true })).toHaveCount(0);
+  await expect(page.getByLabel("Switch client")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Users" })).toHaveCount(0);
   // A page they may not open sends them Home.
   await page.goto("/users");
@@ -66,8 +68,9 @@ test("with a choice of apps they land on Home, and the apps follow the client @p
   await chooseClient(page, "South Mall");
   await expect(page.getByText("You are working in South Mall.")).toBeVisible();
   // The header says which client it is, on a phone too.
-  const switcher = page.locator(".cp-header .ant-select");
-  expect((await switcher.boundingBox())!.width).toBeGreaterThan(110);
+  const shown = page.locator("[data-shell-client-name]");
+  await expect(shown).toBeVisible();
+  await expect(shown).toHaveText("South Mall");
   await expect(main.getByRole("link", { name: /Client Portal/ })).toHaveCount(
     0,
   );
@@ -121,11 +124,9 @@ test("a change from a tab made for another client is not saved", async ({
   const reloaded = page.waitForEvent("load");
   await page.getByRole("button", { name: "Save role" }).click();
   await reloaded;
-  await expect(
-    page
-      .getByLabel("Client", { exact: true })
-      .locator("xpath=ancestor::*[contains(@class,'ant-select')][1]"),
-  ).toContainText("South Mall");
+  await expect(page.locator("[data-shell-client-name]")).toHaveText(
+    "South Mall",
+  );
   expect(
     (await (await request.get(`${FAKE}/state`)).json()).data.changes,
   ).toEqual([]);
@@ -205,6 +206,17 @@ test("editing starts from what is saved, and a new role starts empty", async ({
     .getByRole("button", { name: "Roles" })
     .click();
   await expect(dialog.getByTitle("Viewer")).toBeVisible();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+
+  await page
+    .getByRole("row", { name: /ben@client\.test/ })
+    .getByRole("button", { name: "Properties" })
+    .click();
+  await dialog.getByLabel("Properties").click();
+  await page.getByTitle("North Wing").last().click();
+  await dialog.getByText(/Properties of/).click();
+  await dialog.getByRole("button", { name: "Save properties" }).click();
+  await expect(page.getByText("Properties updated.")).toBeVisible();
 
   await page.goto("/roles");
   await page
@@ -268,7 +280,8 @@ test("OnePatrol's web app reaches its API through here, for the client being wor
   // The guards' own endpoints aren't passed on.
   expect((await page.request.get("/api/patrol/me/patrol")).status()).toBe(404);
 
-  // Ben's role holds nothing in OnePatrol.
+  // Ben's role holds nothing in OnePatrol. Leave the page first: signed out, it would go to sign in by itself.
+  await page.goto("about:blank");
   await page.context().clearCookies();
   await signIn(page, "ben@client.test");
   await expect(page.getByText("Fake Client Portal")).toBeVisible();

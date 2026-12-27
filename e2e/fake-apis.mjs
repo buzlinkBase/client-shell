@@ -236,6 +236,11 @@ function answer(req, path, query, input) {
         })),
     ];
   if (rest === "roles") return [200, [ADMIN_ROLE, VIEWER_ROLE]];
+  if (rest === "properties")
+    return [
+      200,
+      [{ id: "property-north", code: "N", name: "North Wing", retired: false }],
+    ];
   if (rest === "roles/permissions") return [200, ALL];
   if (rest === "activity")
     return [

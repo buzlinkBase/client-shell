@@ -9,11 +9,13 @@ import {
 import { request } from "@onepunch/client-core/browser/shell-client";
 import type {
   ActivityPage,
+  Directory,
   Invitation,
   Member,
   Permission,
   PortalActivityKind,
   PortalActivityPage,
+  Property,
   Role,
 } from "./types";
 
@@ -94,6 +96,10 @@ export const useSetRoles = () =>
   useChange(({ id, roleIds }: { id: string; roleIds: string[] }) =>
     api(`members/${id}/roles`, "PUT", { roleIds }),
   );
+export const useSetProperties = () =>
+  useChange(({ id, propertyIds }: { id: string; propertyIds: string[] }) =>
+    api(`members/${id}/properties`, "PUT", { propertyIds }),
+  );
 export const useSetStatus = () =>
   useChange(({ id, active }: { id: string; active: boolean }) =>
     api(`members/${id}/status`, "PATCH", {
@@ -117,3 +123,62 @@ export const useSaveRole = () =>
   );
 export const useDeleteRole = () =>
   useChange((id: string) => api(`roles/${id}`, "DELETE"));
+
+export const useProperties = () =>
+  useQuery({
+    queryKey: ["properties"],
+    queryFn: () => api<Property[]>("properties"),
+  });
+
+export interface PropertyInput {
+  code: string;
+  name: string;
+}
+
+export const useSaveProperty = () =>
+  useChange(({ id, ...property }: PropertyInput & { id?: string }) =>
+    id
+      ? api(`properties/${id}`, "PUT", property)
+      : api("properties", "POST", property),
+  );
+export const useRetireProperty = () =>
+  useChange(({ id, retired }: { id: string; retired: boolean }) =>
+    api(`properties/${id}/${retired ? "retire" : "restore"}`, "POST"),
+  );
+
+export const useDirectory = () =>
+  useQuery({
+    queryKey: ["directory"],
+    queryFn: () => api<Directory>("directory"),
+  });
+
+export type DirectoryKind = "departments" | "positions" | "people";
+
+export interface DepartmentInput {
+  name: string;
+  headContactId: string | null;
+}
+
+export interface PositionInput {
+  name: string;
+  departmentId: string;
+}
+
+export interface ContactInput {
+  fullName: string;
+  email: string;
+  mobile: string | null;
+  positionId: string | null;
+  membershipId: string | null;
+}
+
+export const useSaveDirectoryEntry = <T extends object>(kind: DirectoryKind) =>
+  useChange(({ id, input }: { id?: string; input: T }) =>
+    id
+      ? api(`directory/${kind}/${id}`, "PUT", input)
+      : api(`directory/${kind}`, "POST", input),
+  );
+export const useRetireDirectoryEntry = (kind: DirectoryKind) =>
+  useChange(({ id, retired }: { id: string; retired: boolean }) =>
+    api(`directory/${kind}/${id}/${retired ? "retire" : "restore"}`, "POST"),
+  );

@@ -7,6 +7,12 @@ export const SETUP_PERMISSIONS = {
   rolesManage: "clientportal:Roles:Manage",
 } as const;
 
+/** Add, rename and retire the client's properties, which its apps share. */
+export const PROPERTIES_MANAGE = "clientportal:Posting:Manage";
+
+/** Keep the client's departments, positions and people, which its apps address things to. */
+export const DIRECTORY_MANAGE = "clientportal:Directory:Manage";
+
 /** The built-in role that holds everything at a client. */
 export const CLIENT_ADMIN_ROLE = "Client Admin";
 

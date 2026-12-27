@@ -140,13 +140,14 @@ body {
 
 .cp-search {
   display: inline-flex;
-  height: 34px;
+  /* The height of the buttons and the client switcher beside it. */
+  height: 38px;
   width: 14rem;
   cursor: pointer;
   align-items: center;
   gap: 0.5rem;
   border: 1px solid var(--border-chip);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--bg-chip);
   padding: 0 0.75rem;
   color: var(--text-muted);
@@ -159,6 +160,11 @@ body {
 
 .cp-search:hover {
   border-color: var(--border-hover);
+}
+
+.cp-search:focus-visible {
+  outline: 2px solid var(--cp-primary);
+  outline-offset: 2px;
 }
 
 .cp-search > span:not(.anticon) {
@@ -175,6 +181,38 @@ body {
   font-size: 10px;
   font-weight: 600;
   line-height: 1;
+}
+
+/* The top bar's icon buttons, an app's own included: no box each, only a tint under the pointer. */
+.cp-header-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+}
+
+.cp-header-actions .ant-btn {
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.cp-header-actions .ant-btn:hover,
+.cp-header-actions .ant-btn[aria-expanded="true"] {
+  background: var(--bg-hover) !important;
+}
+
+/* An unread count sits on its icon, not on the corner of a box that isn't drawn. */
+.cp-header-actions .ant-badge .ant-badge-count {
+  top: 8px;
+  inset-inline-end: 8px;
+}
+
+@media (width >= 40rem) {
+  .cp-header-actions {
+    border-left: 1px solid var(--border-chip);
+    padding-left: 0.5rem;
+  }
 }
 
 .cp-scroll {

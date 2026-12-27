@@ -20,6 +20,16 @@ describe("targetOf", () => {
     });
   });
 
+  it("passes on the directory calls", () => {
+    expect(
+      targetOf("POST", `directory/people/${other}/retire`, client),
+    ).toEqual({
+      api: "tenant",
+      path: `clients/${client}/directory/people/${other}/retire`,
+    });
+    expect(targetOf("DELETE", `directory/people/${other}`, client)).toBeNull();
+  });
+
   it.each([
     ["GET", "me"],
     ["GET", `members/../../${other}/members`],

@@ -1,22 +1,13 @@
 "use client";
 
 import { DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
-import {
-  Alert,
-  App,
-  Button,
-  Checkbox,
-  Form,
-  Input,
-  Modal,
-  Tag,
-  Tooltip,
-} from "antd";
+import { Alert, App, Button, Form, Input, Modal, Tag, Tooltip } from "antd";
 import { useMemo, useState } from "react";
 import { errorText } from "@onepunch/client-core/browser/shell-client";
 import { FitTable } from "@onepunch/client-ui/components/fit-table";
 import { PageHeader } from "@onepunch/client-ui/components/page-header";
 import { RowAction } from "@onepunch/client-ui/components/row-action";
+import { PermissionPicker } from "@/components/permission-picker";
 import {
   useDeleteRole,
   usePermissions,
@@ -226,7 +217,11 @@ export function RolesView({ canEdit, held, apps }: RolesViewProps) {
         onOk={() => form.submit()}
         okText="Save role"
         confirmLoading={save.isPending}
-        width={680}
+        width={760}
+        centered
+        // Each opening starts with an empty search.
+        destroyOnHidden
+        classNames={{ body: "max-h-[70vh] overflow-y-auto pr-1" }}
       >
         <Form
           form={form}
@@ -234,63 +229,33 @@ export function RolesView({ canEdit, held, apps }: RolesViewProps) {
           onFinish={submit}
           requiredMark={false}
         >
-          <Form.Item
-            label="Name"
-            name="name"
-            rules={[
-              {
-                required: true,
-                whitespace: true,
-                min: 2,
-                max: 80,
-                message: "Enter a name (2 to 80 characters).",
-              },
-            ]}
-          >
-            <Input />
-          </Form.Item>
-          <Form.Item label="Description" name="description">
-            <Input />
-          </Form.Item>
+          <div className="grid gap-x-4 sm:grid-cols-[2fr_3fr]">
+            <Form.Item
+              label="Name"
+              name="name"
+              rules={[
+                {
+                  required: true,
+                  whitespace: true,
+                  min: 2,
+                  max: 80,
+                  message: "Enter a name (2 to 80 characters).",
+                },
+              ]}
+            >
+              <Input />
+            </Form.Item>
+            <Form.Item label="Description" name="description">
+              <Input />
+            </Form.Item>
+          </div>
           <Form.Item
             label="Permissions"
             name="permissionIds"
+            className="mb-0"
             extra="You can only give permissions that you have yourself."
           >
-            <Checkbox.Group className="w-full">
-              <div className="flex w-full flex-col gap-5">
-                {groups.map((group) => (
-                  <section key={group.key} aria-label={group.app}>
-                    <h3 className="mt-0 mb-2 text-sm font-semibold text-gray-900">
-                      {group.app}
-                    </h3>
-                    <div className="flex flex-col gap-2">
-                      {group.features.map((feature) => (
-                        <div
-                          key={feature.name}
-                          className="grid gap-x-3 gap-y-1 sm:grid-cols-[10rem_1fr]"
-                        >
-                          <span className="text-sm text-gray-500">
-                            {feature.name}
-                          </span>
-                          <div className="flex flex-wrap gap-x-3 gap-y-1">
-                            {feature.permissions.map((p) => (
-                              <Checkbox
-                                key={p.id}
-                                value={p.id}
-                                disabled={!held.includes(p.code)}
-                              >
-                                {wordsOf(p.action)}
-                              </Checkbox>
-                            ))}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </section>
-                ))}
-              </div>
-            </Checkbox.Group>
+            <PermissionPicker groups={groups} held={held} />
           </Form.Item>
         </Form>
       </Modal>

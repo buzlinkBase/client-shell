@@ -100,7 +100,7 @@ describe("which switchers show", () => {
   it("shows neither for one client and one app", () => {
     render(shell(view()));
     expect(screen.queryByLabelText("Switch app")).toBeNull();
-    expect(screen.queryByLabelText("Client")).toBeNull();
+    expect(screen.queryByLabelText("Switch client")).toBeNull();
   });
 
   it("shows both for several clients and apps", () => {
@@ -113,7 +113,7 @@ describe("which switchers show", () => {
       ),
     );
     expect(screen.getByLabelText("Switch app")).toBeTruthy();
-    expect(screen.getByLabelText("Client")).toBeTruthy();
+    expect(screen.getByLabelText("Switch client")).toBeTruthy();
   });
 
   it("offers Client Admin to someone who manages users there, and the way back from it to everyone", () => {
@@ -133,8 +133,8 @@ describe("which switchers show", () => {
 describe("switching client", () => {
   const choose = async () => {
     render(shell(view({ clients: two })));
-    fireEvent.mouseDown(screen.getByLabelText("Client"));
-    fireEvent.click(await screen.findByTitle("South Mall"));
+    fireEvent.click(screen.getByLabelText("Switch client"));
+    fireEvent.click(await screen.findByRole("button", { name: "South Mall" }));
   };
 
   it("stays in the app when the other client has it", async () => {

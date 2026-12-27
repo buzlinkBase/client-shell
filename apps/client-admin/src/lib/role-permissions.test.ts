@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { groupPermissions, idsToSave, wordsOf } from "./role-permissions";
+import {
+  groupPermissions,
+  idsToSave,
+  searchGroups,
+  withIds,
+  wordsOf,
+} from "./role-permissions";
 import type { Permission } from "./types";
 
 const permission = (
@@ -33,6 +39,23 @@ describe("groupPermissions", () => {
       ["OnePatrol", ["Finding"]],
     ]);
   });
+});
+
+describe("searchGroups", () => {
+  const groups = groupPermissions([invite, timeLogs, finding]);
+
+  it("keeps the features that hold every word, and drops empty apps", () => {
+    expect(searchGroups(groups, "portal view").map((g) => g.app)).toEqual([
+      "Client Portal",
+    ]);
+    expect(searchGroups(groups, "  ")).toHaveLength(3);
+    expect(searchGroups(groups, "nothing")).toEqual([]);
+  });
+});
+
+it("adds and takes away ids without repeating any", () => {
+  expect(withIds(["1"], ["1", "2"], true)).toEqual(["1", "2"]);
+  expect(withIds(["1", "2", "3"], ["2"], false)).toEqual(["1", "3"]);
 });
 
 describe("idsToSave", () => {

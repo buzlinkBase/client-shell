@@ -11,6 +11,7 @@ const ID = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
 const TENANT_CALLS = [
   "GET members",
   `PUT members/${ID}/roles`,
+  `PUT members/${ID}/properties`,
   `PATCH members/${ID}/status`,
   `DELETE members/${ID}`,
   "GET roles",
@@ -19,6 +20,14 @@ const TENANT_CALLS = [
   `PUT roles/${ID}`,
   `DELETE roles/${ID}`,
   "GET activity",
+  "GET properties",
+  "POST properties",
+  `PUT properties/${ID}`,
+  `POST properties/${ID}/(retire|restore)`,
+  "GET directory",
+  "POST directory/(departments|positions|people)",
+  `PUT directory/(departments|positions|people)/${ID}`,
+  `POST directory/(departments|positions|people)/${ID}/(retire|restore)`,
 ].map((call) => new RegExp(`^${call}$`, "i"));
 
 const AUTH_CALLS = [

@@ -21,6 +21,13 @@ export interface PermissionGroup {
 }
 
 const APP_ORDER = ["admin", "clientportal", "patrol"];
+/** Seeing comes first, then making and changing, then removing. What isn't listed follows. */
+const ACTION_ORDER = ["View", "Create", "Edit", "Delete"];
+
+const actionPlace = ({ action }: Permission) =>
+  ACTION_ORDER.includes(action)
+    ? ACTION_ORDER.indexOf(action)
+    : ACTION_ORDER.length;
 
 /** Permissions by app, then by what they are about. */
 export function groupPermissions(
@@ -45,9 +52,46 @@ export function groupPermissions(
       app: appName(key),
       features: [...features].map(([name, list]) => ({
         name,
-        permissions: list,
+        permissions: list.sort((a, b) => actionPlace(a) - actionPlace(b)),
       })),
     }));
+}
+
+/** The features whose app, name or actions hold every word searched for. */
+export function searchGroups(
+  groups: readonly PermissionGroup[],
+  query: string,
+): PermissionGroup[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  return groups
+    .map((group) => ({
+      ...group,
+      features: group.features.filter((feature) => {
+        const text = [
+          group.app,
+          feature.name,
+          ...feature.permissions.map((p) => wordsOf(p.action)),
+        ]
+          .join(" ")
+          .toLowerCase();
+        return words.every((word) => text.includes(word));
+      }),
+    }))
+    .filter((group) => group.features.length > 0);
+}
+
+/** `chosen` with `ids` added or taken away. */
+export function withIds(
+  chosen: readonly string[],
+  ids: readonly string[],
+  on: boolean,
+): string[] {
+  const next = new Set(chosen);
+  for (const id of ids) {
+    if (on) next.add(id);
+    else next.delete(id);
+  }
+  return [...next];
 }
 
 /**

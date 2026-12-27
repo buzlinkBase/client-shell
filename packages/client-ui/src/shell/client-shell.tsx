@@ -261,21 +261,25 @@ export function ClientShell(props: ClientShellProps) {
               icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
               onClick={() => setCollapsed(!collapsed)}
             />
-            {/* A phone has no room for both this and the client's name. The page has a heading of its own. */}
-            <div
-              className={`min-w-0 truncate text-[13px] font-medium text-gray-500 ${clients.length > 1 ? "max-sm:hidden" : ""}`}
-            >
+            {/* Where they are, and for which client. A phone has room for one: the client, when they have several (the page has a heading of its own). */}
+            <div className="min-w-0 truncate text-[13px] font-medium text-gray-500">
               {current?.section.title ? (
                 <span className="max-sm:hidden">
                   {current.section.title} /{" "}
                 </span>
               ) : null}
-              <span className="font-semibold text-gray-900">
+              <span
+                className={`font-semibold text-gray-900 ${clients.length > 1 ? "max-sm:hidden" : ""}`}
+              >
                 {current?.page.label ?? title ?? appName(app)}
               </span>
-              {clients.length < 2 ? (
-                <span className="max-md:hidden"> · {client.name}</span>
-              ) : null}
+              <span
+                title={client.name}
+                className={clients.length > 1 ? "" : "max-md:hidden"}
+              >
+                <span className="max-sm:hidden"> · </span>
+                <span data-shell-client-name>{client.name}</span>
+              </span>
             </div>
             {selected ? (
               <Tooltip
@@ -309,14 +313,14 @@ export function ClientShell(props: ClientShellProps) {
               </Tooltip>
             ) : null}
           </div>
-          <div className="flex min-w-0 items-center gap-1 sm:gap-2 [&>.ant-btn]:shrink-0">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
             <button
               type="button"
               className="cp-search max-md:hidden!"
               onClick={() => setSearching(true)}
             >
               <SearchOutlined />
-              <span>Search…</span>
+              <span>Search pages</span>
               <kbd>Ctrl K</kbd>
             </button>
             <Button
@@ -326,10 +330,12 @@ export function ClientShell(props: ClientShellProps) {
               icon={<SearchOutlined />}
               onClick={() => setSearching(true)}
             />
-            <ClientSwitcher view={view} current={app} />
-            <AppSwitcher view={view} current={app} />
-            <ThemePicker />
-            {headerExtra}
+            <div className="cp-header-actions">
+              <ClientSwitcher view={view} current={app} />
+              <AppSwitcher view={view} current={app} />
+              <ThemePicker />
+              {headerExtra}
+            </div>
             {accountMenu}
           </div>
         </Header>

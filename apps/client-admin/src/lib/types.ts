@@ -1,3 +1,11 @@
+/** A property of the client, used by its apps. A retired one keeps its history and takes nothing new. */
+export interface Property {
+  id: string;
+  code: string;
+  name: string;
+  retired: boolean;
+}
+
 export interface RoleRef {
   id: string;
   name: string;
@@ -13,6 +21,8 @@ export interface Member {
   /** Their own switch, whatever the client's. */
   ownStatus: string;
   roles: RoleRef[];
+  /** The properties they are assigned to. A Client Admin has them all, whatever is here. */
+  propertyIds?: string[] | null;
 }
 
 export interface Invitation {
@@ -89,4 +99,36 @@ export interface InvitePreview {
   companyName: string;
   valid: boolean;
   accountExists: boolean;
+}
+
+export interface DirectoryDepartment {
+  id: string;
+  name: string;
+  /** Who answers for it; without one, everyone in it is addressed. */
+  headContactId: string | null;
+  retired: boolean;
+}
+
+export interface DirectoryPosition {
+  id: string;
+  departmentId: string;
+  name: string;
+  retired: boolean;
+}
+
+export interface DirectoryContact {
+  id: string;
+  positionId: string | null;
+  fullName: string;
+  email: string;
+  mobile: string | null;
+  /** The client user they are, when they sign in. */
+  membershipId: string | null;
+  retired: boolean;
+}
+
+export interface Directory {
+  departments: DirectoryDepartment[];
+  positions: DirectoryPosition[];
+  people: DirectoryContact[];
 }

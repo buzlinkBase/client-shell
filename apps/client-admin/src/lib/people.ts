@@ -11,6 +11,7 @@ export interface Person {
   email: string;
   status: PersonStatus;
   roles: RoleRef[];
+  propertyIds: string[];
 }
 
 export function peopleOf(
@@ -26,6 +27,7 @@ export function peopleOf(
       email: member.email ?? "",
       status: member.ownStatus === "Active" ? "active" : "inactive",
       roles: member.roles,
+      propertyIds: member.propertyIds ?? [],
     })),
     ...invitations.map((invitation): Person => ({
       id: invitation.id,
@@ -33,6 +35,7 @@ export function peopleOf(
       name: invitation.name || invitation.email,
       email: invitation.email,
       status: "invited",
+      propertyIds: [],
       roles: invitation.roleIds.map((id) => ({
         id,
         name: roleNames.get(id) ?? "Unknown role",

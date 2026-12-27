@@ -1,4 +1,6 @@
 import {
+  DIRECTORY_MANAGE,
+  PROPERTIES_MANAGE,
   SETUP_PERMISSIONS,
   holds,
   isClientAdmin,
@@ -12,6 +14,8 @@ export type Holder = Pick<CurrentClient, "roles" | "permissions">;
  * where the menu's icons can't be loaded.
  */
 export const canOpen = {
+  properties: (client: Holder) => holds(client, PROPERTIES_MANAGE),
+  directory: (client: Holder) => holds(client, DIRECTORY_MANAGE),
   users: (client: Holder) => holds(client, SETUP_PERMISSIONS.usersView),
   roles: (client: Holder) =>
     holds(client, SETUP_PERMISSIONS.rolesManage) ||

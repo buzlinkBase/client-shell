@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  EnvironmentOutlined,
   MailOutlined,
   MoreOutlined,
   PlusOutlined,
@@ -34,11 +35,13 @@ import {
   useInvitations,
   useInvite,
   useMembers,
+  useProperties,
   useRemoveMember,
   useResendInvitation,
   useResetPassword,
   useRevokeInvitation,
   useRoles,
+  useSetProperties,
   useSetRoles,
   useSetStatus,
   type InviteInput,
@@ -72,6 +75,8 @@ export function UsersView({
   const roles = useRoles();
   const invite = useInvite();
   const setRoles = useSetRoles();
+  const properties = useProperties();
+  const setProperties = useSetProperties();
   const setStatus = useSetStatus();
   const resend = useResendInvitation();
   const revoke = useRevokeInvitation();
@@ -82,7 +87,9 @@ export function UsersView({
   const [status, setStatusFilter] = useState<StatusFilter>("all");
   const [inviting, setInviting] = useState(false);
   const [editing, setEditing] = useState<Person | null>(null);
+  const [placing, setPlacing] = useState<Person | null>(null);
   const [inviteForm] = Form.useForm<InviteInput>();
+  const [propertiesForm] = Form.useForm<{ propertyIds: string[] }>();
   const [rolesForm] = Form.useForm<{ roleIds: string[] }>();
 
   const people = useMemo(
@@ -106,7 +113,23 @@ export function UsersView({
     value: role.id,
     label: role.name,
   }));
-  const failure = members.error ?? invitations.error ?? roles.error;
+  const failure =
+    members.error ?? invitations.error ?? roles.error ?? properties.error;
+  const propertyName = new Map(
+    (properties.data ?? []).map((property) => [property.id, property.name]),
+  );
+  // A retired property can't be newly assigned, but one already held stays listed.
+  const propertyOptions = (properties.data ?? [])
+    .filter(
+      (property) =>
+        !property.retired || placing?.propertyIds.includes(property.id),
+    )
+    .map((property) => ({
+      value: property.id,
+      label: property.retired ? `${property.name} (retired)` : property.name,
+    }));
+  const hasAllProperties = (person: Person) =>
+    person.roles.some((role) => role.name === CLIENT_ADMIN_ROLE);
 
   /** True when it worked, so a dialog only closes then and keeps what was typed otherwise. */
   async function run(
@@ -152,6 +175,17 @@ export function UsersView({
       ))
     )
       setEditing(null);
+  }
+
+  async function submitProperties({ propertyIds }: { propertyIds: string[] }) {
+    if (
+      placing &&
+      (await run(
+        setProperties.mutateAsync({ id: placing.id, propertyIds }),
+        "Properties updated.",
+      ))
+    )
+      setPlacing(null);
   }
 
   function menuFor(person: Person): NonNullable<MenuProps["items"]> {
@@ -308,6 +342,17 @@ export function UsersView({
               )),
           },
           {
+            title: "Properties",
+            render: (_, person) =>
+              hasAllProperties(person) ? (
+                <span className="text-gray-500">All</span>
+              ) : (
+                person.propertyIds.map((id) => (
+                  <Tag key={id}>{propertyName.get(id) ?? "Unknown"}</Tag>
+                ))
+              ),
+          },
+          {
             title: "Actions",
             align: "right",
             render: (_, person) => {
@@ -322,6 +367,21 @@ export function UsersView({
                         setEditing(person);
                         rolesForm.setFieldsValue({
                           roleIds: person.roles.map((role) => role.id),
+                        });
+                      }}
+                    />
+                  ) : null}
+                  {canAssign &&
+                  person.userId &&
+                  person.userId !== accountId &&
+                  !hasAllProperties(person) ? (
+                    <RowAction
+                      title="Properties"
+                      icon={<EnvironmentOutlined />}
+                      onClick={() => {
+                        setPlacing(person);
+                        propertiesForm.setFieldsValue({
+                          propertyIds: person.propertyIds,
                         });
                       }}
                     />
@@ -435,6 +495,35 @@ export function UsersView({
               optionFilterProp="label"
               options={roleOptions}
               placeholder="Choose roles"
+            />
+          </Form.Item>
+        </Form>
+      </Modal>
+
+      <Modal
+        title={placing ? `Properties of ${placing.name}` : ""}
+        open={!!placing}
+        onCancel={() => setPlacing(null)}
+        onOk={() => propertiesForm.submit()}
+        okText="Save properties"
+        confirmLoading={setProperties.isPending}
+      >
+        <Form
+          name="member-properties"
+          form={propertiesForm}
+          layout="vertical"
+          onFinish={submitProperties}
+        >
+          <Form.Item
+            label="Properties"
+            name="propertyIds"
+            extra="They schedule the guards posted on these properties, if their role allows scheduling."
+          >
+            <Select
+              mode="multiple"
+              optionFilterProp="label"
+              options={propertyOptions}
+              placeholder="Choose properties"
             />
           </Form.Item>
         </Form>
