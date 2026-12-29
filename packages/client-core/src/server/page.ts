@@ -6,6 +6,7 @@ import { chooseClient, clientsOf, noClientError, shellView } from "./access";
 import { ApiError } from "./api-client";
 import { brandingOf } from "./branding";
 import { CLIENT_COOKIE, SESSION_COOKIE, openSession } from "./session";
+import { failureOf, logSession } from "./session-log";
 
 export type PageShell =
   | { state: "signed-out" }
@@ -33,7 +34,13 @@ export const pageShell = cache(async (): Promise<PageShell> => {
     };
   } catch (error) {
     if (!(error instanceof ApiError)) throw error;
-    if (error.status === 401) return { state: "signed-out" };
+    if (error.status === 401) {
+      logSession("page: token refused", {
+        account: session.account.id,
+        ...failureOf(error),
+      });
+      return { state: "signed-out" };
+    }
     return {
       state: "unavailable",
       message: error.message,

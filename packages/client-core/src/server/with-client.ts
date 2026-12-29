@@ -15,9 +15,11 @@ import {
   SESSION_COOKIE,
   clearSession,
   openSession,
+  whyNoSession,
   writeSession,
   type Session,
 } from "./session";
+import { failureOf, logSession } from "./session-log";
 
 export function errorResponse(error: unknown): NextResponse {
   if (error instanceof ApiError)
@@ -71,8 +73,16 @@ export async function withSession(
   if (refused) return NextResponse.json({ error: refused }, { status: 403 });
 
   let session = await openSession(request.cookies.get(SESSION_COOKIE)?.value);
-  if (!session)
+  if (!session) {
+    logSession("refused: no session", {
+      at: request.nextUrl.pathname,
+      ...(await whyNoSession(
+        request.cookies.get(SESSION_COOKIE)?.value,
+        request.headers.get("cookie"),
+      )),
+    });
     return NextResponse.json({ error: "Not signed in." }, { status: 401 });
+  }
 
   let renewed = false;
   const renew = async (current: Session) => {
@@ -97,9 +107,16 @@ export async function withSession(
     return response;
   } catch (error) {
     const response = errorResponse(error);
-    if (error instanceof ApiError && error.status === 401)
+    if (error instanceof ApiError && error.status === 401) {
+      // Refused by AuthApi while renewing, or by an API even with a renewed token.
+      logSession("ended: refused", {
+        at: request.nextUrl.pathname,
+        account: session?.account.id,
+        renewed: renewed ? "yes" : "no",
+        ...failureOf(error),
+      });
       clearSession(response);
-    else if (renewed) await writeSession(response, session);
+    } else if (renewed) await writeSession(response, session);
     return response;
   }
 }
