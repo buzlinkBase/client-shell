@@ -341,6 +341,41 @@ describe("shellProxy", () => {
     );
   });
 
+  it("keeps someone signed in, and says so, when the renewal fails for a passing reason", async () => {
+    refreshStatus = 503;
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const log = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const response = await shellProxy(
+      await request(session({ accessExpiresAt: 0 }), { path: "/x?token=s3" }),
+      options,
+    );
+    expect(response.status).toBe(503);
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.cookies.get(SESSION_COOKIE)).toBeUndefined();
+    expect(await response.text()).toContain("You are still signed in");
+    expect(log.mock.calls.join()).toContain("kept: renewal failed");
+    expect(log.mock.calls.join()).not.toContain("s3");
+  });
+
+  it("opens the page on a token that still works, though renewing it failed", async () => {
+    refreshStatus = 503;
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const response = await shellProxy(
+      await request(session({ accessExpiresAt: Date.now() + 20_000 })),
+      options,
+    );
+    expect(response.status).toBe(200);
+  });
+
+  it("logs why a session ended", async () => {
+    refreshStatus = 401;
+    const log = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    await shellProxy(await request(session({ accessExpiresAt: 0 })), options);
+    expect(log.mock.calls.join()).toContain("ended: renewal refused");
+    expect(log.mock.calls.join()).not.toContain("refresh-");
+  });
+
   it("renews tokens before a page renders, for both the page and the browser", async () => {
     const response = await shellProxy(
       await request(session({ accessExpiresAt: 0 })),

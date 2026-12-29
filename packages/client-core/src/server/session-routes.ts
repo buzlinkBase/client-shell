@@ -12,6 +12,7 @@ import {
   openSession,
   remember,
 } from "./session";
+import { logSession } from "./session-log";
 import { guarded, readJson, withClient, withSession } from "./with-client";
 
 // The session endpoints every client app has. An app with its own server mounts these; OnePatrol forwards to Client Admin's.
@@ -55,6 +56,7 @@ export const signOut = (request: NextRequest) =>
       request.cookies.get(SESSION_COOKIE)?.value,
     );
     if (session) {
+      logSession("ended: signed out", { account: session.account.id });
       forgetAccess(session.account.id);
       // Best effort: the cookie goes either way, this only ends the tokens early.
       await callAuth("auth/logout", {

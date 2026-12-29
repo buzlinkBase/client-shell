@@ -8,8 +8,10 @@ import {
   clearSession,
   openSession,
   sealSession,
+  whyNoSession,
   writeSession,
 } from "./session";
+import { failureOf, logSession } from "./session-log";
 
 /** Client Admin's sign-in page, coming back to `returnUrl` afterwards. */
 export function signInUrl(returnUrl?: string): string {
@@ -17,6 +19,24 @@ export function signInUrl(returnUrl?: string): string {
   if (returnUrl) url.searchParams.set("returnUrl", returnUrl);
   return url.toString();
 }
+
+/** Shown in place of a page when the session couldn't be renewed for a passing reason. The link loads the same address again. */
+const UNREACHABLE = `<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Can't reach the service</title>
+<style>:root{color-scheme:light dark}body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;padding:1rem;text-align:center}</style></head>
+<body><main><h1>Can't reach the service</h1><p>You are still signed in. Try again in a moment.</p><p><a href="">Try again</a></p></main></body>
+</html>`;
+
+const unreachable = () =>
+  new NextResponse(UNREACHABLE, {
+    status: 503,
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      "cache-control": "no-store",
+      "retry-after": "10",
+    },
+  });
 
 /**
  * Runs before a page is rendered (a page can't store cookies itself): renews tokens that are running out, and sends someone who isn't
@@ -42,14 +62,37 @@ export async function shellProxy(
       renewed = true;
     } catch (error) {
       // Refused: the session is over. Anything else (AuthApi is down) may pass, so they stay signed in.
-      if (error instanceof ApiError && error.status === 401) {
+      const refused = error instanceof ApiError && error.status === 401;
+      logSession(refused ? "ended: renewal refused" : "kept: renewal failed", {
+        at: pathname,
+        account: session?.account.id,
+        ...failureOf(error),
+      });
+      if (refused) {
         session = null;
         ended = true;
+      } else if (
+        session &&
+        session.accessExpiresAt <= Date.now() &&
+        !isPublic(pathname)
+      ) {
+        // The page would be built with a token the APIs refuse, and they'd be sent to sign in while still signed in.
+        return unreachable();
       }
     }
   }
 
   if (!session) {
+    if (!ended && !isPublic(pathname))
+      logSession("sent to sign in", {
+        at: pathname,
+        // "cross-site" (a link in an email, say) leaves a SameSite=Strict cookie behind.
+        from: request.headers.get("sec-fetch-site"),
+        ...(await whyNoSession(
+          request.cookies.get(SESSION_COOKIE)?.value,
+          request.headers.get("cookie"),
+        )),
+      });
     if (ended) request.cookies.delete(SESSION_COOKIE);
     const response = isPublic(pathname)
       ? NextResponse.next({ request })

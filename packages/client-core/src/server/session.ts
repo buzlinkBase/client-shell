@@ -78,6 +78,25 @@ export async function openSession(
   }
 }
 
+/** Why a request has no usable session, for the log. Cookies of one name but different domains can all arrive; only one is read. */
+export async function whyNoSession(
+  sealed: string | undefined,
+  cookieHeader: string | null,
+): Promise<{ cause: string; sessionCookies: number }> {
+  const sessionCookies = (cookieHeader ?? "")
+    .split(";")
+    .filter((part) => part.trim().startsWith(`${SESSION_COOKIE}=`)).length;
+  if (!sealed) return { cause: "no cookie", sessionCookies };
+  try {
+    await jwtDecrypt(sealed, shellEnv().sessionKey);
+    return { cause: "refresh token expired", sessionCookies };
+  } catch (error) {
+    // jose's code says which: ERR_JWT_EXPIRED, or ERR_JWE_DECRYPTION_FAILED for another SESSION_SECRET.
+    const code = (error as { code?: string }).code ?? "unreadable";
+    return { cause: code, sessionCookies };
+  }
+}
+
 function cookieOptions(maxAge: number) {
   const { secureCookies, cookieDomain } = shellEnv();
   return {
