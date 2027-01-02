@@ -26,8 +26,8 @@ export function Logo({
           y2="62"
           gradientUnits="userSpaceOnUse"
         >
-          <stop stopColor="#34D1AC" />
-          <stop offset="1" stopColor="#128068" />
+          <stop stopColor="#22BFE3" />
+          <stop offset="1" stopColor="#066A82" />
         </linearGradient>
       </defs>
       <rect width="64" height="64" rx="16" fill="url(#cs-logo-bg)" />
@@ -41,7 +41,7 @@ export function Logo({
         fill="#fff"
         fillOpacity="0.85"
       />
-      <g fill="#128068">
+      <g fill="#066A82">
         <rect x="19" y="20" width="5" height="5" rx="1" />
         <rect x="27" y="20" width="5" height="5" rx="1" />
         <rect x="19" y="29" width="5" height="5" rx="1" />

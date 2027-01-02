@@ -24,23 +24,23 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-// The HRIS's neutrals, so the same Ant Design component looks the same in both apps. Light: every gray antd would paint is a faint teal
+// The HRIS's neutrals, so the same Ant Design component looks the same in both apps. Light: every gray antd would paint is a faint brand
 // tint (text, borders, fills, placeholders). Dark: the HRIS's neutral dark borders and text.
 const LIGHT_NEUTRALS = {
-  colorText: "#17352f",
-  colorTextSecondary: "#2f6b5e",
-  colorTextTertiary: "#3d7a6c",
-  colorTextQuaternary: "#8cc7b8",
-  colorTextDisabled: "#8cc7b8",
-  colorTextPlaceholder: "#7fb5a8",
-  colorBorder: "#c8eee3",
-  colorBorderSecondary: "#dcf3ec",
-  colorSplit: "rgba(34, 181, 147, 0.12)",
-  colorFill: "rgba(34, 181, 147, 0.14)",
-  colorFillSecondary: "rgba(34, 181, 147, 0.09)",
-  colorFillTertiary: "rgba(34, 181, 147, 0.06)",
-  colorFillQuaternary: "rgba(34, 181, 147, 0.03)",
-  colorBgContainerDisabled: "#f3fbf8",
+  colorText: "#182f35",
+  colorTextSecondary: "#31616d",
+  colorTextTertiary: "#3b707d",
+  colorTextQuaternary: "#87b8c4",
+  colorTextDisabled: "#87b8c4",
+  colorTextPlaceholder: "#7aacb8",
+  colorBorder: "#c0f0fc",
+  colorBorderSecondary: "#d8f6fd",
+  colorSplit: "rgba(8, 145, 178, 0.12)",
+  colorFill: "rgba(8, 145, 178, 0.14)",
+  colorFillSecondary: "rgba(8, 145, 178, 0.09)",
+  colorFillTertiary: "rgba(8, 145, 178, 0.06)",
+  colorFillQuaternary: "rgba(8, 145, 178, 0.03)",
+  colorBgContainerDisabled: "#f3fcfe",
 };
 
 const DARK_NEUTRALS = {
@@ -51,7 +51,7 @@ const DARK_NEUTRALS = {
   colorBorderSecondary: "#2e2e32",
 };
 
-/** The light neutrals tinted with the agency's colour instead of teal, as the HRIS does. */
+/** The light neutrals tinted with the agency's colour instead of the default, as the HRIS does. */
 function brandNeutrals(brand: BrandPalette): typeof LIGHT_NEUTRALS {
   const tint = (alpha: number) => `rgba(${brand.rgb}, ${alpha})`;
   return {
@@ -79,7 +79,7 @@ export function antdConfig(
 ): ThemeConfig {
   const dark = theme.mode === "dark";
   const primary = brand?.primary ?? theme.primary;
-  const rgb = brand?.rgb ?? (dark ? "29, 160, 129" : "34, 181, 147");
+  const rgb = brand?.rgb ?? (dark ? "9, 159, 195" : "8, 145, 178");
   const neutrals = dark
     ? DARK_NEUTRALS
     : brand
@@ -124,10 +124,10 @@ export function antdConfig(
         itemHeight: 38,
         itemMarginBlock: 2,
         itemMarginInline: 8,
-        itemColor: dark ? "#e5e5ea" : (brand?.textBase ?? "#17352f"),
-        itemHoverBg: dark ? "#2a2a2d" : (brand?.bgHover ?? "#edfaf6"),
+        itemColor: dark ? "#e5e5ea" : (brand?.textBase ?? "#182f35"),
+        itemHoverBg: dark ? "#2a2a2d" : (brand?.bgHover ?? "#ecfafe"),
         itemHoverColor: primary,
-        itemSelectedBg: brand?.bgSelected ?? (dark ? "#16352e" : "#e6f8f2"),
+        itemSelectedBg: brand?.bgSelected ?? (dark ? "#153137" : "#e2f8fd"),
         itemSelectedColor: primary,
         itemBorderRadius: 10,
         subMenuItemBorderRadius: 10,
@@ -151,10 +151,10 @@ export function antdConfig(
       Table: {
         borderRadius: 12,
         headerBg: dark ? "#26262a" : "#ffffff",
-        headerColor: dark ? "#e5e5ea" : (brand?.tableHeaderColor ?? "#1d6b59"),
+        headerColor: dark ? "#e5e5ea" : (brand?.tableHeaderColor ?? "#1e5967"),
         headerSplitColor: "transparent",
-        rowHoverBg: dark ? "#252528" : (brand?.bgDisabled ?? "#f3fbf8"),
-        borderColor: dark ? "#2e2e32" : (brand?.borderSubtle ?? "#dcf3ec"),
+        rowHoverBg: dark ? "#252528" : (brand?.bgDisabled ?? "#f3fcfe"),
+        borderColor: dark ? "#2e2e32" : (brand?.borderSubtle ?? "#d8f6fd"),
         cellPaddingBlock: 12,
       },
       Tabs: {

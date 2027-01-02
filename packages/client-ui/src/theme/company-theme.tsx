@@ -64,7 +64,7 @@ function Branded({ color, children }: { color: string; children: ReactNode }) {
   );
 }
 
-/** Dresses what is inside in the company's colour; with none set, the One Punch teal stays. */
+/** Dresses what is inside in the company's colour; with none set, the One Punch default stays. */
 export function CompanyTheme({
   color,
   children,

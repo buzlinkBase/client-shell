@@ -4,8 +4,8 @@
 /*
  * Themes. The apps are themed in two places that must agree: Ant Design (theme-provider.tsx, from client-core theme/theme.ts) and the plain
  * Tailwind classes in the pages, which read the variables below. <html> carries data-theme (which one) and data-mode (light or dark), set by
- * the server from the person's cookie and updated when they pick another. There are two, the same as the HRIS: light (brand teal on white,
- * with no gray anywhere: every neutral is a faint teal tint) and dark (near-black surfaces, the deeper teal).
+ * the server from the person's cookie and updated when they pick another. There are two, the same as the HRIS: light (brand color on white,
+ * with no gray anywhere: every neutral is a faint brand tint) and dark (near-black surfaces, the brighter brand color).
  */
 @theme inline {
   --color-primary: var(--cp-primary);
@@ -17,45 +17,45 @@
 
 /*
  * The pages use Tailwind's grays (borders, secondary text, hovers). Both themes flip them instead of every page naming a variant: in light
- * they become teal tints (the HRIS's palette), in dark neutral dark grays, and `bg-white` becomes the dark surface.
+ * they become brand tints (the HRIS's palette), in dark neutral dark grays, and `bg-white` becomes the dark surface.
  */
 :root {
-  --cp-primary: #22b593;
+  --cp-primary: #0891b2;
   --cp-canvas: #ffffff;
-  --cp-text: #17352f;
+  --cp-text: #182f35;
   /* The HRIS's tokens (its index.css). */
-  --accent-fill: #22b593;
-  --brand-gradient-end: #2ac7a2;
-  --btn-primary-bg: linear-gradient(135deg, #22b593, #2ac7a2);
+  --accent-fill: #0891b2;
+  --brand-gradient-end: #09a9cf;
+  --btn-primary-bg: linear-gradient(135deg, #0891b2, #09a9cf);
   --btn-primary-hover-filter: brightness(1.05);
   --bg-header: rgba(255, 255, 255, 0.82);
   --bg-chip: #ffffff;
-  --bg-hover: #edfaf6;
-  --border-chip: #c8eee3;
-  --border-hover: #a8e6d5;
-  --text-muted: #3d7a6c;
-  --shadow-card: 0 12px 22px rgba(34, 181, 147, 0.06);
-  --scrollbar-thumb: rgba(34, 181, 147, 0.3);
+  --bg-hover: #ecfafe;
+  --border-chip: #c0f0fc;
+  --border-hover: #94e6f9;
+  --text-muted: #3b707d;
+  --shadow-card: 0 12px 22px rgba(8, 145, 178, 0.06);
+  --scrollbar-thumb: rgba(8, 145, 178, 0.3);
 
-  --color-gray-50: #f3fbf8;
-  --color-gray-100: #dcf3ec;
-  --color-gray-200: #c8eee3;
-  --color-gray-300: #a8e6d5;
-  --color-gray-400: #7fb5a8;
-  --color-gray-500: #3d7a6c;
-  --color-gray-600: #2f6b5e;
-  --color-gray-700: #224d44;
-  --color-gray-800: #17352f;
-  --color-gray-900: #12443a;
+  --color-gray-50: #f3fcfe;
+  --color-gray-100: #d8f6fd;
+  --color-gray-200: #c0f0fc;
+  --color-gray-300: #94e6f9;
+  --color-gray-400: #7aacb8;
+  --color-gray-500: #3b707d;
+  --color-gray-600: #31616d;
+  --color-gray-700: #23454d;
+  --color-gray-800: #182f35;
+  --color-gray-900: #143a43;
 }
 
 html[data-theme="dark"] {
-  --cp-primary: #1da081;
+  --cp-primary: #099fc3;
   --cp-canvas: #111113;
   --cp-text: #f2f2f4;
-  --accent-fill: #115e4e;
-  --brand-gradient-end: #17735f;
-  --btn-primary-bg: #115e4e;
+  --accent-fill: #136072;
+  --brand-gradient-end: #167288;
+  --btn-primary-bg: #136072;
   --btn-primary-hover-filter: brightness(1.2);
   --bg-header: rgba(22, 22, 24, 0.9);
   --bg-chip: #242427;

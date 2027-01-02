@@ -5,8 +5,8 @@
 
 export type BrandMode = "light" | "dark";
 
-export const DEFAULT_PRIMARY_LIGHT = "#22B593";
-export const DEFAULT_PRIMARY_DARK = "#1DA081";
+export const DEFAULT_PRIMARY_LIGHT = "#0891B2";
+export const DEFAULT_PRIMARY_DARK = "#099FC3";
 const DARK_SURFACE = "#1c1c1e";
 
 export interface BrandPalette {
@@ -136,29 +136,29 @@ const ensureContrast = (hex: string, surface: string, step: number): string => {
 
 const DEFAULT_LIGHT: BrandPalette = {
   primary: DEFAULT_PRIMARY_LIGHT,
-  rgb: "34, 181, 147",
+  rgb: "8, 145, 178",
   accentFill: DEFAULT_PRIMARY_LIGHT,
-  accentFillHover: "#2ac7a2",
-  gradientEnd: "#2ac7a2",
-  bgSelected: "#e6f8f2",
-  bgHover: "#edfaf6",
-  borderSubtle: "#dcf3ec",
-  borderChip: "#c8eee3",
-  borderHover: "#a8e6d5",
-  borderCardHead: "#e6f7f1",
-  textBase: "#17352f",
-  textSecondary: "#2f6b5e",
-  textMuted: "#3d7a6c",
-  textHeading: "#12443a",
-  textChip: "#1d6b59",
-  textContext: "#224d44",
-  textQuaternary: "#8cc7b8",
-  textPlaceholder: "#7fb5a8",
-  bgDisabled: "#f3fbf8",
-  tableHeaderColor: "#1d6b59",
-  rowHover: "#f3fcf9",
-  tooltipBg: "#16302a",
-  tooltipText: "#c8e6df",
+  accentFillHover: "#09a9cf",
+  gradientEnd: "#09a9cf",
+  bgSelected: "#e2f8fd",
+  bgHover: "#ecfafe",
+  borderSubtle: "#d8f6fd",
+  borderChip: "#c0f0fc",
+  borderHover: "#94e6f9",
+  borderCardHead: "#e2f8fd",
+  textBase: "#182f35",
+  textSecondary: "#31616d",
+  textMuted: "#3b707d",
+  textHeading: "#143a43",
+  textChip: "#1e5967",
+  textContext: "#23454d",
+  textQuaternary: "#87b8c4",
+  textPlaceholder: "#7aacb8",
+  bgDisabled: "#f3fcfe",
+  tableHeaderColor: "#1e5967",
+  rowHover: "#f3fcfe",
+  tooltipBg: "#152c32",
+  tooltipText: "#cadee2",
   fieldActive: DEFAULT_PRIMARY_LIGHT,
   cssVars: {},
 };
@@ -166,12 +166,12 @@ const DEFAULT_LIGHT: BrandPalette = {
 const DEFAULT_DARK: BrandPalette = {
   ...DEFAULT_LIGHT,
   primary: DEFAULT_PRIMARY_DARK,
-  rgb: "29, 160, 129",
-  accentFill: "#115e4e",
-  accentFillHover: "#17735f",
-  gradientEnd: "#17735f",
-  bgSelected: "#16352e",
-  fieldActive: "#17876d",
+  rgb: "9, 159, 195",
+  accentFill: "#136072",
+  accentFillHover: "#167288",
+  gradientEnd: "#167288",
+  bgSelected: "#153137",
+  fieldActive: "#268da6",
   cssVars: {},
 };
 
